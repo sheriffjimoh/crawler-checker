@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html>
+<body>
+  <canvas id="c16" width="16" height="16"></canvas>
+  <canvas id="c48" width="48" height="48"></canvas>
+  <canvas id="c128" width="128" height="128"></canvas>
+
+  <script>
+    function drawIcon(id, size) {
+      const canvas = document.getElementById(id)
+      const ctx = canvas.getContext('2d')
+
+      // Background circle
+      ctx.fillStyle = '#6366f1'
+      ctx.beginPath()
+      ctx.arc(size/2, size/2, size/2, 0, Math.PI * 2)
+      ctx.fill()
+
+      // Robot emoji style face
+      ctx.fillStyle = 'white'
+      ctx.font = `bold ${size * 0.6}px serif`
+      ctx.textAlign = 'center'
+      ctx.textBaseline = 'middle'
+      ctx.fillText('🤖', size/2, size/2)
+
+      // Download it
+      const link = document.createElement('a')
+      link.download = `icon${size}.png`
+      link.href = canvas.toDataURL()
+      link.click()
+    }
+
+    drawIcon('c16', 16)
+    setTimeout(() => drawIcon('c48', 48), 500)
+    setTimeout(() => drawIcon('c128', 128), 1000)
+  </script>
+</body>
+</html>
