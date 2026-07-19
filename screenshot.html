@@ -1,0 +1,514 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8" />
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      width: 1280px;
+      height: 800px;
+      background: #0f172a;
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Fake browser chrome */
+    .browser-bar {
+      background: #1e293b;
+      padding: 12px 16px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      border-bottom: 1px solid #334155;
+    }
+
+    .browser-dots {
+      display: flex;
+      gap: 6px;
+    }
+
+    .dot {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+    }
+
+    .dot-red    { background: #f87171; }
+    .dot-yellow { background: #fbbf24; }
+    .dot-green  { background: #4ade80; }
+
+    .address-bar {
+      flex: 1;
+      background: #0f172a;
+      border-radius: 6px;
+      padding: 6px 14px;
+      color: #94a3b8;
+      font-size: 13px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .lock-icon { color: #4ade80; font-size: 11px; }
+
+    /* Extension icon in toolbar */
+    .toolbar {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding-right: 4px;
+    }
+
+    .ext-icon {
+      width: 28px;
+      height: 28px;
+      background: #6366f1;
+      border-radius: 6px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 16px;
+      cursor: pointer;
+      box-shadow: 0 0 0 2px #6366f1, 0 0 12px #6366f155;
+    }
+
+    /* Main browser content area */
+    .browser-content {
+      flex: 1;
+      display: flex;
+      position: relative;
+      overflow: hidden;
+    }
+
+    /* Fake website in background */
+    .fake-website {
+      flex: 1;
+      background: #ffffff;
+      padding: 48px 80px;
+    }
+
+    .site-nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 48px;
+    }
+
+    .site-logo {
+      font-size: 22px;
+      font-weight: 800;
+      color: #111;
+      letter-spacing: -0.5px;
+    }
+
+    .site-nav-links {
+      display: flex;
+      gap: 24px;
+    }
+
+    .site-nav-links span {
+      font-size: 14px;
+      color: #555;
+    }
+
+    .site-hero {
+      max-width: 640px;
+    }
+
+    .site-tag {
+      display: inline-block;
+      background: #f0fdf4;
+      color: #16a34a;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: 999px;
+      margin-bottom: 16px;
+    }
+
+    .site-title {
+      font-size: 42px;
+      font-weight: 800;
+      color: #111;
+      line-height: 1.15;
+      margin-bottom: 16px;
+      letter-spacing: -1px;
+    }
+
+    .site-subtitle {
+      font-size: 16px;
+      color: #666;
+      line-height: 1.6;
+      margin-bottom: 32px;
+    }
+
+    .site-btn {
+      background: #111;
+      color: white;
+      padding: 12px 24px;
+      border-radius: 8px;
+      font-size: 14px;
+      font-weight: 600;
+      display: inline-block;
+    }
+
+    .site-cards {
+      display: flex;
+      gap: 16px;
+      margin-top: 48px;
+    }
+
+    .site-card {
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 12px;
+      padding: 20px;
+      flex: 1;
+    }
+
+    .site-card-icon { font-size: 24px; margin-bottom: 8px; }
+    .site-card-title { font-size: 14px; font-weight: 700; color: #111; margin-bottom: 4px; }
+    .site-card-text { font-size: 12px; color: #888; line-height: 1.5; }
+
+    /* Extension popup — positioned top right */
+    .popup {
+      position: absolute;
+      top: 8px;
+      right: 16px;
+      width: 360px;
+      background: #0f172a;
+      border-radius: 12px;
+      box-shadow: 0 25px 60px rgba(0,0,0,0.5), 0 0 0 1px #334155;
+      overflow: hidden;
+      z-index: 10;
+    }
+
+    .popup-header {
+      padding: 14px 16px;
+      background: #1e293b;
+      border-bottom: 1px solid #334155;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .popup-icon { font-size: 20px; }
+
+    .popup-title {
+      font-size: 14px;
+      font-weight: 700;
+      color: #f1f5f9;
+    }
+
+    .popup-host {
+      font-size: 11px;
+      color: #64748b;
+      margin-top: 1px;
+    }
+
+    .popup-summary {
+      display: flex;
+      gap: 0;
+      background: #1e293b;
+      border-bottom: 1px solid #334155;
+    }
+
+    .stat {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 12px 0;
+      border-right: 1px solid #334155;
+    }
+
+    .stat:last-child { border-right: none; }
+
+    .stat-number {
+      font-size: 22px;
+      font-weight: 800;
+    }
+
+    .stat-label {
+      font-size: 10px;
+      color: #64748b;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      margin-top: 2px;
+    }
+
+    .allowed-count { color: #4ade80; }
+    .blocked-count { color: #f87171; }
+    .partial-count { color: #fbbf24; }
+
+    .crawler-list { padding: 4px 0; }
+
+    .crawler-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 9px 16px;
+      border-bottom: 1px solid #1e293b;
+    }
+
+    .crawler-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .crawler-emoji { font-size: 14px; }
+
+    .crawler-name {
+      font-size: 13px;
+      font-weight: 600;
+      color: #e2e8f0;
+    }
+
+    .crawler-company {
+      font-size: 11px;
+      color: #64748b;
+    }
+
+    .badge {
+      font-size: 10px;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 999px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    .badge-allowed  { background: #14532d; color: #4ade80; }
+    .badge-blocked  { background: #450a0a; color: #f87171; }
+    .badge-partial  { background: #451a03; color: #fbbf24; }
+
+    .popup-footer {
+      padding: 10px 16px;
+      border-top: 1px solid #334155;
+      font-size: 10px;
+      color: #475569;
+      text-align: center;
+      background: #0f172a;
+    }
+
+    /* Gradient overlay on website to make popup pop */
+    .overlay {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(to left, rgba(15,23,42,0.4), transparent 50%);
+      pointer-events: none;
+    }
+
+    /* Bottom label */
+    .bottom-bar {
+      background: #1e293b;
+      padding: 10px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-top: 1px solid #334155;
+    }
+
+    .bottom-label {
+      font-size: 12px;
+      color: #64748b;
+    }
+
+    .bottom-badge {
+      background: #6366f1;
+      color: white;
+      font-size: 11px;
+      font-weight: 600;
+      padding: 4px 12px;
+      border-radius: 999px;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Browser toolbar -->
+  <div class="browser-bar">
+    <div class="browser-dots">
+      <div class="dot dot-red"></div>
+      <div class="dot dot-yellow"></div>
+      <div class="dot dot-green"></div>
+    </div>
+    <div class="address-bar">
+      <span class="lock-icon">🔒</span>
+      <span>medium.com</span>
+    </div>
+    <div class="toolbar">
+      <div class="ext-icon">🤖</div>
+    </div>
+  </div>
+
+  <!-- Browser content -->
+  <div class="browser-content">
+
+    <!-- Fake website -->
+    <div class="fake-website">
+      <div class="site-nav">
+        <div class="site-logo">Medium</div>
+        <div class="site-nav-links">
+          <span>Our story</span>
+          <span>Membership</span>
+          <span>Write</span>
+          <span>Sign in</span>
+        </div>
+      </div>
+
+      <div class="site-hero">
+        <span class="site-tag">Human stories & ideas</span>
+        <div class="site-title">A place to<br/>read, write, and<br/>deepen understanding</div>
+        <div class="site-subtitle">
+          Explore thousands of articles written by experts,<br/>
+          thinkers, and storytellers on topics you care about.
+        </div>
+        <div class="site-btn">Start reading</div>
+      </div>
+
+      <div class="site-cards">
+        <div class="site-card">
+          <div class="site-card-icon">✍️</div>
+          <div class="site-card-title">Write & publish</div>
+          <div class="site-card-text">Share your expertise with millions of curious readers worldwide.</div>
+        </div>
+        <div class="site-card">
+          <div class="site-card-icon">📚</div>
+          <div class="site-card-title">Discover stories</div>
+          <div class="site-card-text">Find articles tailored to your interests every single day.</div>
+        </div>
+        <div class="site-card">
+          <div class="site-card-icon">💡</div>
+          <div class="site-card-title">Deepen knowledge</div>
+          <div class="site-card-text">Go beyond headlines with in-depth analysis from real experts.</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Gradient overlay -->
+    <div class="overlay"></div>
+
+    <!-- Extension popup -->
+    <div class="popup">
+      <div class="popup-header">
+        <div class="popup-icon">🤖</div>
+        <div>
+          <div class="popup-title">AI Crawler Checker</div>
+          <div class="popup-host">medium.com</div>
+        </div>
+      </div>
+
+      <div class="popup-summary">
+        <div class="stat">
+          <span class="stat-number allowed-count">7</span>
+          <span class="stat-label">Allowed</span>
+        </div>
+        <div class="stat">
+          <span class="stat-number blocked-count">4</span>
+          <span class="stat-label">Blocked</span>
+        </div>
+        <div class="stat">
+          <span class="stat-number partial-count">2</span>
+          <span class="stat-label">Partial</span>
+        </div>
+      </div>
+
+      <div class="crawler-list">
+        <div class="crawler-item">
+          <div class="crawler-left">
+            <span class="crawler-emoji">🟢</span>
+            <div>
+              <div class="crawler-name">GPTBot</div>
+              <div class="crawler-company">OpenAI</div>
+            </div>
+          </div>
+          <span class="badge badge-blocked">Blocked</span>
+        </div>
+
+        <div class="crawler-item">
+          <div class="crawler-left">
+            <span class="crawler-emoji">🟠</span>
+            <div>
+              <div class="crawler-name">ClaudeBot</div>
+              <div class="crawler-company">Anthropic</div>
+            </div>
+          </div>
+          <span class="badge badge-blocked">Blocked</span>
+        </div>
+
+        <div class="crawler-item">
+          <div class="crawler-left">
+            <span class="crawler-emoji">🔵</span>
+            <div>
+              <div class="crawler-name">CCBot</div>
+              <div class="crawler-company">Common Crawl</div>
+            </div>
+          </div>
+          <span class="badge badge-allowed">Allowed</span>
+        </div>
+
+        <div class="crawler-item">
+          <div class="crawler-left">
+            <span class="crawler-emoji">🔴</span>
+            <div>
+              <div class="crawler-name">Google-Extended</div>
+              <div class="crawler-company">Google AI</div>
+            </div>
+          </div>
+          <span class="badge badge-partial">Partial</span>
+        </div>
+
+        <div class="crawler-item">
+          <div class="crawler-left">
+            <span class="crawler-emoji">🟣</span>
+            <div>
+              <div class="crawler-name">PerplexityBot</div>
+              <div class="crawler-company">Perplexity</div>
+            </div>
+          </div>
+          <span class="badge badge-allowed">Allowed</span>
+        </div>
+
+        <div class="crawler-item">
+          <div class="crawler-left">
+            <span class="crawler-emoji">⚫</span>
+            <div>
+              <div class="crawler-name">Bytespider</div>
+              <div class="crawler-company">ByteDance</div>
+            </div>
+          </div>
+          <span class="badge badge-blocked">Blocked</span>
+        </div>
+
+        <div class="crawler-item">
+          <div class="crawler-left">
+            <span class="crawler-emoji">🔵</span>
+            <div>
+              <div class="crawler-name">meta-externalagent</div>
+              <div class="crawler-company">Meta AI</div>
+            </div>
+          </div>
+          <span class="badge badge-partial">Partial</span>
+        </div>
+      </div>
+
+      <div class="popup-footer">
+        Based on medium.com/robots.txt · 10:42:31 AM
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Bottom bar -->
+  <div class="bottom-bar">
+    <span class="bottom-label">AI Crawler Checker — Chrome Extension</span>
+    <span class="bottom-badge">Available on Chrome Web Store</span>
+  </div>
+
+</body>
+</html>
